@@ -18,7 +18,9 @@
 
 Your hand still moves the cursor. Guidance is proportional to how fast you move, bounded, and stops the moment you enter a target. Leaving is plain 1:1 movement.
 
-![SnapCursor steering a flick into a Star button](previews/hero.gif)
+![Screen recording of SnapCursor steering the cursor into Star, Share and a paragraph](previews/hero.gif)
+
+*Raw screen recording of the live app: real cursor, real Accessibility scan, real overlay. [Full 7.4s clip](previews/demo.mp4).*
 
 ## What it does
 
@@ -57,8 +59,6 @@ Add `--paused` to start in the menu bar with guidance off. `./scripts/build_app.
 ## What it sees
 
 Targets come from the Accessibility tree of the window under the pointer, plus `AXPress`-capable generic containers that apps use for custom buttons.
-
-![Menus, Dock icons and paragraphs as targets](previews/targets.gif)
 
 - **Full-strength targets:** `AXButton`, `AXLink`, `AXCheckBox`, `AXRadioButton`, `AXPopUpButton`, `AXMenuButton`, `AXMenuItem`, `AXDisclosureTriangle`, `AXTab`, `AXTextField`, `AXSearchField`, `AXTextArea`, `AXComboBox`, `AXMenuBarItem`, `AXDockItem`, and generic containers that expose `AXPress`.
 - **Soft targets:** `AXStaticText` and `AXHeading` blocks at least 60×14pt. They pull at 55% strength and rank 10° behind controls, so they help you land in a paragraph without fighting a nearby button. Selecting text inside the block is unassisted dragging.
@@ -153,17 +153,16 @@ Verified with the built-in end-to-end harness (`--e2e`). It drives synthetic poi
 - **SnapCursor owns pointer motion while enabled.** Other tools that post absolute mouse events may not work until you pause SnapCursor from the menu or an MCP tool.
 - **Real hardware is confirmed on this machine.** Live mouse use logged `ASSIST total=...` accumulating, and `⌥` / `⌥L` checks ran through the real event tap.
 
-## Trailer
+## Demo recording
 
-The 28-second 1080p trailer is [previews/trailer.mp4](previews/trailer.mp4). The poster frame is [previews/poster.png](previews/poster.png). The shorter loops above are [previews/hero.gif](previews/hero.gif) and [previews/targets.gif](previews/targets.gif), generated from the trailer.
-
-The trailer was rendered from the real steering brain against a mock browser page, with an original synthesized soundtrack. Source is in [scripts/trailer](scripts/trailer).
+[previews/demo.mp4](previews/demo.mp4) is a raw 1280×800 capture of the live app. It runs `SnapCursor --demo`, which shows a clean nonactivating page with real AppKit controls, then moves the real cursor with the real engine and overlay. No cuts, no compositing, no fake cursor. `scripts/record_demo.sh` records the panel with `screencapture` and regenerates `previews/demo.mp4` and `previews/hero.gif`.
 
 ## Checks and diagnostics
 
 ```bash
 swift test                                                # 42 logic, protocol and state tests
 swift run SnapCursor --e2e                                # controlled closed-loop virtual-cursor test
+swift run SnapCursor --demo                               # demo page used for the screen recording
 swift run SnapCursor --scan [x y]                         # print AX targets near a point, or the cursor
 swift run SnapCursor --scan-pid <pid> [x y]               # scan a specific app's focused window
 swift run SnapCursor --windows                            # list on-screen windows and bounds
@@ -197,6 +196,7 @@ Sources/SnapCursor/          app
   OverlayController.swift    per-screen click-through panels and CAShapeLayers
   Permissions.swift          Accessibility checks, settings URL, monotonic clock
   PreviewRenderer.swift      offscreen mock page renderer
+  DemoMode.swift             scripted demo page for real screen recording
   EndToEndTest.swift         controlled closed-loop pointer test
   Diagnostics.swift          --scan / --scan-pid / --windows
   Log.swift
@@ -206,8 +206,8 @@ Sources/SnapCursorMCP/       stdio MCP server for the app
   ControlClient.swift        Unix socket client
 scripts/
   build_app.sh               release build for SnapCursor.app and SnapCursorMCP
-  trailer/                   trailer renderer and original soundtrack generator
-previews/                    hero GIF, targets GIF, trailer MP4, poster, still
+  record_demo.sh             records the real demo panel to MP4 and GIF
+previews/                    real demo MP4 and GIF, plus the older still
 Support/Info.plist
 Tests/SnapCoreTests/
 ```

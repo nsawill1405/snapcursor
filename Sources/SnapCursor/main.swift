@@ -17,6 +17,7 @@ if let index = arguments.firstIndex(of: "--help") ?? arguments.firstIndex(of: "-
       SnapCursor --preview <file.png> Render an offscreen preview of the overlay.
       SnapCursor --live-preview <file.png>  Same, drawn through the real OverlayView layers.
       SnapCursor --e2e                Self-test: guide the pointer over our own test panel, no clicks.
+      SnapCursor --demo               Scripted demo page for screen recording, no clicks.
     """)
     exit(0)
 }
@@ -61,6 +62,10 @@ if let index = arguments.firstIndex(of: "--live-preview") {
 
 if arguments.first == "--e2e" {
     exit(EndToEndTest.run())
+}
+
+if arguments.first == "--demo" {
+    exit(DemoMode.run())
 }
 
 let app = NSApplication.shared
